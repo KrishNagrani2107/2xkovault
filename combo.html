@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2XKOVault: Combo Library</title>
+  <link rel="stylesheet" href="style.css">
+  <script>if(localStorage.getItem('2xko_theme')==='light')document.documentElement.classList.add('light');</script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><img src="2xko-logo.png" alt="2XKO"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="combo.html" class="active">Combos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-user-area" id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="inner-header">
+    <h1>Combo <span>Library</span></h1>
+    <p>Search combos by any two characters in any order, pairing order never matters. Filter by fuse type to zero in on your playstyle. Have a combo to share? Hit <strong>+ Submit a Combo</strong> and add your discovery to the vault. Every character pairing and every fuse type needs coverage, your submissions help the whole community level up.</p>
+  </div>
+
+  <div class="section-wrap">
+
+    <!-- SEARCH UI -->
+    <div class="search-ui">
+      <div class="search-ui-label">Find Team Combos</div>
+      <div class="search-portraits" id="search-portraits"></div>
+      <div class="search-controls">
+        <div class="team-zone">
+          <div class="search-zone-label">Your Team</div>
+          <div class="team-slots-row">
+            <div class="team-slot" id="slot-0"></div>
+            <div class="slot-plus">+</div>
+            <div class="team-slot" id="slot-1"></div>
+          </div>
+        </div>
+        <div class="fuse-zone">
+          <div class="search-zone-label">Fuse Type</div>
+          <div class="fuse-buttons" id="fuse-buttons"></div>
+        </div>
+      </div>
+      <div class="search-actions">
+        <button class="btn btn-gold" onclick="findCombos()">Find Combos</button>
+        <button class="btn btn-ghost" onclick="clearSearch()">Clear</button>
+        <button class="btn btn-outline" onclick="openSubmitModal()" style="margin-left:auto;">+ Submit a Combo</button>
+      </div>
+    </div>
+
+    <!-- COMBO RESULTS -->
+    <div class="combo-results" id="combo-results" style="display:none;">
+      <div class="combo-results-inner" id="combo-results-inner"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUBMIT COMBO MODAL -->
+<div class="modal-overlay" id="submit-modal-overlay">
+  <div class="modal submit-modal">
+    <div class="modal-header">
+      <h2>Submit a <span>Combo</span></h2>
+      <button class="modal-close" id="submit-modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="submit-modal-body">
+      <div class="submit-section-label">Select Your Team</div>
+      <div class="submit-portraits" id="submit-portraits"></div>
+      <div class="submit-team-row">
+        <div class="team-slot" id="submit-slot-0"></div>
+        <div class="slot-plus">+</div>
+        <div class="team-slot" id="submit-slot-1"></div>
+      </div>
+      <div class="submit-section-label">Fuse Type</div>
+      <div class="fuse-buttons" id="submit-fuse-buttons" style="margin-bottom:1.25rem;"></div>
+      <label class="submit-field-label">Combo Title</label>
+      <input class="modal-input" id="submit-title" type="text" placeholder="e.g. Ahri + Ekko Wall Carry" style="margin-bottom:1rem;">
+      <label class="submit-field-label">Video</label>
+      <div class="video-toggle">
+        <button class="video-toggle-btn active" id="toggle-url">YouTube URL</button>
+        <button class="video-toggle-btn" id="toggle-file">Upload Video</button>
+        <button class="video-toggle-btn" id="toggle-twitter">Twitter / X</button>
+      </div>
+      <div id="video-url-section">
+        <input class="modal-input" id="submit-video-url" type="url" placeholder="https://www.youtube.com/watch?v=..." style="margin-bottom:1rem;">
+      </div>
+      <div id="video-file-section" style="display:none;">
+        <input class="modal-input" id="submit-video-file" type="file" accept=".mp4,.webm" style="margin-bottom:0.5rem;">
+        <p style="font-size:0.73rem; color:var(--text-muted); margin-bottom:1rem;">Max 5 MB. For larger clips, upload to YouTube and paste the link instead.</p>
+      </div>
+      <div id="video-twitter-section" style="display:none;">
+        <input class="modal-input" id="submit-twitter-url" type="url" placeholder="https://twitter.com/user/status/..." style="margin-bottom:1rem;">
+      </div>
+      <label class="submit-field-label">Your Name / Username</label>
+      <input class="modal-input" id="submit-username" type="text" placeholder="e.g. FightingFanatic99" style="margin-bottom:1.25rem;">
+      <div class="submit-error" id="submit-error" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-gold" onclick="submitCombo()">Submit Combo</button>
+        <button class="btn btn-ghost" onclick="closeSubmitModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WATCH COMBO MODAL -->
+<div class="modal-overlay" id="watch-modal-overlay">
+  <div class="modal watch-modal">
+    <div class="modal-header">
+      <h2 id="watch-modal-title">Watch <span>Combo</span></h2>
+      <button class="modal-close" id="watch-modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="watch-modal-body"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-logo">2XKO<em>Vault</em></div>
+  <ul class="footer-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="combo.html">Combos</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="login.html">Login</a></li>
+    <li><a href="register.html">Register</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 2XKOVault. Fan site, not affiliated with Riot Games. All champion names belong to Riot Games, Inc.</p>
+</footer>
+
+<script src="seeds.js"></script>
+<script>
+  const CHARACTERS = [
+    { id: 'ahri',       name: 'Ahri',       role: 'Mage / Assassin',   img: 'ahri.png',       bg: 'linear-gradient(145deg, #8b1a6b 0%, #3a0845 100%)' },
+    { id: 'akali',      name: 'Akali',      role: 'Assassin',          img: 'akali.png',      bg: 'linear-gradient(145deg, #0a3a1a 0%, #1a2a0a 100%)' },
+    { id: 'blitzcrank', name: 'Blitzcrank', role: 'Tank / Support',    img: 'blitzcrank.png', bg: 'linear-gradient(145deg, #3a2a0a 0%, #0a2a4a 100%)' },
+    { id: 'braum',      name: 'Braum',      role: 'Vanguard / Tank',   img: 'braum.png',      bg: 'linear-gradient(145deg, #083a5a 0%, #0a1540 100%)' },
+    { id: 'caitlyn',    name: 'Caitlyn',    role: 'Gunner',            img: 'caitlyn.png',    bg: 'linear-gradient(145deg, #0a1a4a 0%, #2a0a4a 100%)' },
+    { id: 'darius',     name: 'Darius',     role: 'Fighter / Jugger.', img: 'darius.png',     bg: 'linear-gradient(145deg, #6b1a1a 0%, #3d0000 100%)' },
+    { id: 'ekko',       name: 'Ekko',       role: 'Assassin',          img: 'ekko.png',       bg: 'linear-gradient(145deg, #4a1a7a 0%, #0a3a5a 100%)' },
+    { id: 'jinx',       name: 'Jinx',       role: 'Gunner',            img: 'jinx.png',       bg: 'linear-gradient(145deg, #0d3a7a 0%, #6b0a4a 100%)' },
+    { id: 'senna',      name: 'Senna',      role: 'Gunner / Support',  img: 'senna.png',      bg: 'linear-gradient(145deg, #3a2a00 0%, #1a1a2a 100%)' },
+    { id: 'teemo',      name: 'Teemo',      role: 'Scout',             img: 'teemo.png',      bg: 'linear-gradient(145deg, #0a3a1a 0%, #0a2a3a 100%)' },
+    { id: 'thresh',     name: 'Thresh',     role: 'Tank / Mage',       img: 'thresh.png',     bg: 'linear-gradient(145deg, #003a3a 0%, #0a1a2a 100%)' },
+    { id: 'vi',         name: 'Vi',         role: 'Fighter',           img: 'vi.png',         bg: 'linear-gradient(145deg, #5a0a3a 0%, #3a0a5a 100%)' },
+    { id: 'warwick',    name: 'Warwick',    role: 'Fighter / Tank',    img: 'warwick.png',    bg: 'linear-gradient(145deg, #1a1a3a 0%, #0a1a3a 100%)' },
+    { id: 'yasuo',      name: 'Yasuo',      role: 'Swordsman',         img: 'yasuo.png',      bg: 'linear-gradient(145deg, #0a2a5a 0%, #0a4a7a 100%)' },
+  ];
+
+  // ── SEARCH ──
+  const FUSE_TYPES = ['Any', 'Double Down', '2X Assist', 'Freestyle', 'Juggernaut', 'Sidekick', 'Teamfight'];
+  let COMBOS = JSON.parse(localStorage.getItem('2xko_combos') || '[]');
+
+  function fuseLabel(key) {
+    return FUSE_TYPES.find(f => f !== 'Any' && f.toLowerCase().replace(/\s+/g, '-') === key) || key;
+  }
+  function toEmbedUrl(url) {
+    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1];
+    return url;
+  }
+  function ytVideoId(url) {
+    const m = toEmbedUrl(url).match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  let selectedChars = [null, null];
+  let selectedFuse = 'any';
+
+  function renderSearchUI() {
+    document.getElementById('search-portraits').innerHTML = CHARACTERS.map(c =>
+      `<div class="portrait-card" id="portrait-${c.id}" data-id="${c.id}" draggable="true">
+        <div class="portrait-art" style="background:${c.bg}">
+          <img src="${c.img}" alt="${c.name}">
+        </div>
+        <div class="portrait-name">${c.name}</div>
+      </div>`
+    ).join('');
+
+    document.querySelectorAll('.portrait-card').forEach(card => {
+      card.addEventListener('click', () => toggleCharacter(card.dataset.id));
+      card.addEventListener('dragstart', e => e.dataTransfer.setData('charId', card.dataset.id));
+    });
+
+    document.getElementById('fuse-buttons').innerHTML = FUSE_TYPES.map(f => {
+      const key = f === 'Any' ? 'any' : f.toLowerCase().replace(/\s+/g, '-');
+      return `<button class="fuse-btn${key === 'any' ? ' active' : ''}" data-fuse="${key}">${f}</button>`;
+    }).join('');
+
+    document.querySelectorAll('.fuse-btn').forEach(btn =>
+      btn.addEventListener('click', () => selectFuse(btn.dataset.fuse))
+    );
+
+    [0, 1].forEach(i => {
+      const slot = document.getElementById('slot-' + i);
+      slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+      slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+      slot.addEventListener('drop', e => { e.preventDefault(); dropOnSlot(e, i); });
+      slot.addEventListener('click', () => { if (selectedChars[i]) removeFromSlot(i); });
+    });
+
+    updateSlots();
+  }
+
+  function toggleCharacter(id) {
+    const idx = selectedChars.indexOf(id);
+    if (idx !== -1) {
+      selectedChars[idx] = null;
+      if (idx === 0 && selectedChars[1]) { selectedChars[0] = selectedChars[1]; selectedChars[1] = null; }
+    } else if (!selectedChars[0]) {
+      selectedChars[0] = id;
+    } else if (!selectedChars[1]) {
+      selectedChars[1] = id;
+    } else {
+      selectedChars[0] = selectedChars[1];
+      selectedChars[1] = id;
+    }
+    updateSlots();
+  }
+
+  function removeFromSlot(i) {
+    selectedChars[i] = null;
+    if (i === 0 && selectedChars[1]) { selectedChars[0] = selectedChars[1]; selectedChars[1] = null; }
+    updateSlots();
+  }
+
+  function dropOnSlot(e, i) {
+    const id = e.dataTransfer.getData('charId');
+    if (!id) return;
+    const existingIdx = selectedChars.indexOf(id);
+    if (existingIdx !== -1) selectedChars[existingIdx] = null;
+    selectedChars[i] = id;
+    document.getElementById('slot-' + i).classList.remove('drag-over');
+    updateSlots();
+  }
+
+  function updateSlots() {
+    [0, 1].forEach(i => {
+      const slot = document.getElementById('slot-' + i);
+      const id = selectedChars[i];
+      slot.classList.toggle('filled', !!id);
+      if (id) {
+        const c = CHARACTERS.find(x => x.id === id);
+        slot.innerHTML = `
+          <div class="slot-filled">
+            <img src="${c.img}" alt="${c.name}" class="slot-filled-img">
+            <div class="slot-filled-name">${c.name}</div>
+            <button class="slot-remove" onclick="event.stopPropagation();removeFromSlot(${i})">✕</button>
+          </div>`;
+      } else {
+        slot.innerHTML = '<div class="slot-empty"><span>Select</span></div>';
+      }
+    });
+    CHARACTERS.forEach(c => {
+      const el = document.getElementById('portrait-' + c.id);
+      if (el) el.classList.toggle('selected', selectedChars.includes(c.id));
+    });
+  }
+
+  function selectFuse(key) {
+    selectedFuse = key;
+    document.querySelectorAll('.fuse-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.fuse === key)
+    );
+  }
+
+  function findCombos() {
+    const resultsEl = document.getElementById('combo-results');
+    const innerEl = document.getElementById('combo-results-inner');
+    const chars = selectedChars.filter(Boolean);
+    const matches = COMBOS.filter(combo => {
+      const charOk = chars.length === 0 || chars.every(id => combo.chars.includes(id));
+      const fuseOk = selectedFuse === 'any' || combo.fuse === selectedFuse;
+      return charOk && fuseOk;
+    });
+
+    resultsEl.style.display = 'block';
+
+    if (!chars.length && selectedFuse === 'any') {
+      innerEl.innerHTML = '<div class="combo-results-empty">Select at least one character or a fuse type to search.</div>';
+    } else if (!matches.length) {
+      const names = chars.map(id => CHARACTERS.find(c => c.id === id).name).join(' + ');
+      const fuseLabel = selectedFuse !== 'any' ? ` · ${selectedFuse.replace(/-/g, ' ')}` : '';
+      innerEl.innerHTML = `<div class="combo-results-empty">No combos found for <strong style="color:var(--text);">${names || 'this selection'}${fuseLabel}</strong>.<br>Combo data coming soon.</div>`;
+    } else {
+      innerEl.innerHTML = matches.map(renderComboCard).join('');
+    }
+
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function clearSearch() {
+    selectedChars = [null, null];
+    selectedFuse = 'any';
+    updateSlots();
+    document.querySelectorAll('.fuse-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.fuse === 'any')
+    );
+    document.getElementById('combo-results').style.display = 'none';
+  }
+
+  function deleteCombo(id) {
+    if (!authIsAdmin()) return;
+    if (!confirm('Permanently delete this combo? This cannot be undone.')) return;
+    COMBOS = COMBOS.filter(c => c.id !== id);
+    localStorage.setItem('2xko_combos', JSON.stringify(COMBOS));
+    findCombos();
+  }
+
+  function isTwitterUrl(url) {
+    return /^https?:\/\/(twitter\.com|x\.com)\/\w+\/status\/\d+/.test(url);
+  }
+  function toVxTwitter(url) {
+    return url.replace(/^https?:\/\/(twitter\.com|x\.com)/, 'https://vxtwitter.com');
+  }
+  function renderVideoHtml(combo) {
+    if (combo.videoMode === 'twitter') {
+      const id = (combo.videoUrl || '').match(/\/status\/(\d+)/)?.[1];
+      if (id) {
+        return `<iframe src="https://platform.twitter.com/embed/Tweet.html?dnt=false&id=${id}&theme=dark"
+                  class="twitter-embed-frame" scrolling="no" allow="fullscreen" title="Tweet"></iframe>`;
+      }
+      return `<a href="${combo.videoUrl}" target="_blank" rel="noopener" class="btn-twitter-link">View Tweet on vxTwitter →</a>`;
+    }
+    const vid = ytVideoId(combo.videoUrl || '');
+    if (vid) {
+      return `<div class="yt-preview" onclick="loadYTEmbed(this,'${vid}')">
+               <img src="https://img.youtube.com/vi/${vid}/maxresdefault.jpg"
+                    onerror="this.src='https://img.youtube.com/vi/${vid}/hqdefault.jpg'"
+                    alt="${combo.title}">
+               <div class="yt-play-btn">▶</div>
+             </div>`;
+    }
+    return `<video src="${combo.videoUrl}" controls style="width:100%;border-radius:8px;"></video>`;
+  }
+
+  function _savedKey() { return '2xko_saved_' + authUser(); }
+  function getSaved() {
+    if (!authUser()) return [];
+    try { return JSON.parse(localStorage.getItem(_savedKey())) || []; } catch { return []; }
+  }
+  function isSaved(id) { return getSaved().includes(id); }
+  function toggleSave(id) {
+    if (!authUser()) return;
+    let saved = getSaved();
+    const nowSaved = !saved.includes(id);
+    saved = nowSaved ? [...saved, id] : saved.filter(x => x !== id);
+    localStorage.setItem(_savedKey(), JSON.stringify(saved));
+    const btn = document.getElementById('save-btn-' + id);
+    if (btn) {
+      btn.textContent = '★ ' + (nowSaved ? 'Saved' : 'Save');
+      btn.classList.toggle('saved', nowSaved);
+    }
+  }
+
+  function renderComboCard(combo) {
+    const chars = combo.chars.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean);
+    const label = fuseLabel(combo.fuse);
+    const videoHtml = renderVideoHtml(combo);
+    return `
+      <div class="combo-card">
+        <div class="combo-card-info">
+          <div class="combo-card-chars">
+            ${chars.map(c => `<div class="combo-char-pip" style="background:${c.bg}"><img src="${c.img}" alt="${c.name}"></div>`).join('<div class="combo-char-sep">+</div>')}
+          </div>
+          <div class="combo-card-text">
+            <span class="combo-fuse-badge">${label}</span>
+            <div class="combo-card-title">${combo.title}</div>
+            <div class="combo-card-meta">by ${combo.username}</div>
+            ${authIsAdmin() ? `<button class="btn-delete-combo" onclick="deleteCombo(${combo.id})">✕ Delete</button>` : ''}
+            ${authLoggedIn() ? `<button id="save-btn-${combo.id}" class="btn-save-combo${isSaved(combo.id) ? ' saved' : ''}" onclick="toggleSave(${combo.id})">★ ${isSaved(combo.id) ? 'Saved' : 'Save'}</button>` : ''}
+          </div>
+        </div>
+        <div class="combo-card-video">${videoHtml}</div>
+      </div>`;
+  }
+
+  // ── SUBMIT MODAL ──
+  let submitChars = [null, null];
+  let submitFuse = null;
+  let submitVideoMode = 'url';
+
+  function openSubmitModal() {
+    submitChars = [null, null];
+    submitFuse = null;
+    submitVideoMode = 'url';
+    renderSubmitForm();
+    document.getElementById('submit-modal-overlay').classList.add('open');
+  }
+
+  function closeSubmitModal() {
+    document.getElementById('submit-modal-overlay').classList.remove('open');
+  }
+
+  function renderSubmitForm() {
+    document.getElementById('submit-portraits').innerHTML = CHARACTERS.map(c =>
+      `<div class="portrait-card" id="submit-portrait-${c.id}" data-id="${c.id}" draggable="true">
+        <div class="portrait-art" style="background:${c.bg}">
+          <img src="${c.img}" alt="${c.name}">
+        </div>
+        <div class="portrait-name">${c.name}</div>
+      </div>`
+    ).join('');
+
+    document.querySelectorAll('#submit-portraits .portrait-card').forEach(card => {
+      card.addEventListener('click', () => toggleSubmitChar(card.dataset.id));
+      card.addEventListener('dragstart', e => e.dataTransfer.setData('charId', card.dataset.id));
+    });
+
+    const fuseBtns = FUSE_TYPES.filter(f => f !== 'Any');
+    document.getElementById('submit-fuse-buttons').innerHTML = fuseBtns.map(f => {
+      const key = f.toLowerCase().replace(/\s+/g, '-');
+      return `<button class="fuse-btn" data-fuse="${key}">${f}</button>`;
+    }).join('');
+
+    document.querySelectorAll('#submit-fuse-buttons .fuse-btn').forEach(btn =>
+      btn.addEventListener('click', () => selectSubmitFuse(btn.dataset.fuse))
+    );
+
+    [0, 1].forEach(i => {
+      const slot = document.getElementById('submit-slot-' + i);
+      slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+      slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+      slot.addEventListener('drop', e => { e.preventDefault(); dropOnSubmitSlot(e, i); });
+      slot.addEventListener('click', () => { if (submitChars[i]) removeFromSubmitSlot(i); });
+    });
+
+    document.getElementById('toggle-url').addEventListener('click', () => setSubmitVideoMode('url'));
+    document.getElementById('toggle-file').addEventListener('click', () => setSubmitVideoMode('file'));
+    document.getElementById('toggle-twitter').addEventListener('click', () => setSubmitVideoMode('twitter'));
+
+    document.getElementById('submit-error').style.display = 'none';
+    updateSubmitSlots();
+  }
+
+  function toggleSubmitChar(id) {
+    const idx = submitChars.indexOf(id);
+    if (idx !== -1) {
+      submitChars[idx] = null;
+      if (idx === 0 && submitChars[1]) { submitChars[0] = submitChars[1]; submitChars[1] = null; }
+    } else if (!submitChars[0]) {
+      submitChars[0] = id;
+    } else if (!submitChars[1]) {
+      submitChars[1] = id;
+    } else {
+      submitChars[0] = submitChars[1];
+      submitChars[1] = id;
+    }
+    updateSubmitSlots();
+  }
+
+  function removeFromSubmitSlot(i) {
+    submitChars[i] = null;
+    if (i === 0 && submitChars[1]) { submitChars[0] = submitChars[1]; submitChars[1] = null; }
+    updateSubmitSlots();
+  }
+
+  function dropOnSubmitSlot(e, i) {
+    const id = e.dataTransfer.getData('charId');
+    if (!id) return;
+    const existingIdx = submitChars.indexOf(id);
+    if (existingIdx !== -1) submitChars[existingIdx] = null;
+    submitChars[i] = id;
+    document.getElementById('submit-slot-' + i).classList.remove('drag-over');
+    updateSubmitSlots();
+  }
+
+  function updateSubmitSlots() {
+    [0, 1].forEach(i => {
+      const slot = document.getElementById('submit-slot-' + i);
+      if (!slot) return;
+      const id = submitChars[i];
+      slot.classList.toggle('filled', !!id);
+      if (id) {
+        const c = CHARACTERS.find(x => x.id === id);
+        slot.innerHTML = `
+          <div class="slot-filled">
+            <img src="${c.img}" alt="${c.name}" class="slot-filled-img">
+            <div class="slot-filled-name">${c.name}</div>
+            <button class="slot-remove" onclick="event.stopPropagation();removeFromSubmitSlot(${i})">✕</button>
+          </div>`;
+      } else {
+        slot.innerHTML = '<div class="slot-empty"><span>Select</span></div>';
+      }
+    });
+    CHARACTERS.forEach(c => {
+      const el = document.getElementById('submit-portrait-' + c.id);
+      if (el) el.classList.toggle('selected', submitChars.includes(c.id));
+    });
+  }
+
+  function selectSubmitFuse(key) {
+    submitFuse = key;
+    document.querySelectorAll('#submit-fuse-buttons .fuse-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.fuse === key)
+    );
+  }
+
+  function setSubmitVideoMode(mode) {
+    submitVideoMode = mode;
+    document.getElementById('video-url-section').style.display = mode === 'url' ? 'block' : 'none';
+    document.getElementById('video-file-section').style.display = mode === 'file' ? 'block' : 'none';
+    document.getElementById('video-twitter-section').style.display = mode === 'twitter' ? 'block' : 'none';
+    document.getElementById('toggle-url').classList.toggle('active', mode === 'url');
+    document.getElementById('toggle-file').classList.toggle('active', mode === 'file');
+    document.getElementById('toggle-twitter').classList.toggle('active', mode === 'twitter');
+  }
+
+  function submitCombo() {
+    const errorEl = document.getElementById('submit-error');
+    const chars = submitChars.filter(Boolean);
+    const title = document.getElementById('submit-title').value.trim();
+    const videoUrl = document.getElementById('submit-video-url').value.trim();
+    const videoFile = document.getElementById('submit-video-file').files[0];
+    const twitterUrl = document.getElementById('submit-twitter-url').value.trim();
+
+    const errors = [];
+    if (chars.length < 2) errors.push('Select both characters for your team.');
+    if (!submitFuse) errors.push('Choose a fuse type.');
+    if (!title) errors.push('Enter a combo title.');
+    if (submitVideoMode === 'url' && !videoUrl) errors.push('Provide a YouTube URL.');
+    if (submitVideoMode === 'file' && !videoFile) errors.push('Select a video file to upload.');
+    if (submitVideoMode === 'twitter' && !twitterUrl) errors.push('Provide a Twitter or X link.');
+    if (submitVideoMode === 'twitter' && twitterUrl && !isTwitterUrl(twitterUrl)) errors.push('Enter a valid twitter.com or x.com status link.');
+
+    if (errors.length) {
+      errorEl.innerHTML = errors.join('<br>');
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    errorEl.style.display = 'none';
+
+    if (submitVideoMode === 'file') {
+      const MAX = 5 * 1024 * 1024;
+      if (videoFile.size > MAX) {
+        errorEl.textContent = 'File is too large (max 5 MB). Upload to YouTube and paste the link instead.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      const btn = document.querySelector('#submit-modal-body .btn-gold');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+      const reader = new FileReader();
+      reader.onload = e => _finishSubmit(e.target.result, 'file');
+      reader.onerror = () => {
+        errorEl.textContent = 'Failed to read the file. Please try again.';
+        errorEl.style.display = 'block';
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Combo'; }
+      };
+      reader.readAsDataURL(videoFile);
+    } else {
+      const url = submitVideoMode === 'twitter' ? toVxTwitter(twitterUrl) : videoUrl;
+      _finishSubmit(url, submitVideoMode);
+    }
+  }
+
+  function _finishSubmit(videoUrl, videoMode) {
+    const title = document.getElementById('submit-title').value.trim();
+    const username = document.getElementById('submit-username').value.trim() || 'Anonymous';
+    const combo = {
+      id: Date.now(),
+      chars: submitChars.filter(Boolean).sort(),
+      fuse: submitFuse,
+      title,
+      videoUrl,
+      videoMode,
+      username,
+      submittedAt: Date.now()
+    };
+    const pending = JSON.parse(localStorage.getItem('2xko_pending') || '[]');
+    pending.push(combo);
+    localStorage.setItem('2xko_pending', JSON.stringify(pending));
+    document.getElementById('submit-modal-body').innerHTML = `
+      <div class="submit-success">
+        <div class="submit-success-icon">✓</div>
+        <h3>Combo Submitted!</h3>
+        <p>Your combo is pending admin review. It will appear in the library once approved.</p>
+        <button class="btn btn-gold" onclick="closeSubmitModal()" style="margin-top:1.5rem;">Done</button>
+      </div>`;
+  }
+
+  function openWatchModal(id) {
+    const combo = COMBOS.find(c => c.id === id);
+    if (!combo) return;
+    const chars = combo.chars.map(cid => CHARACTERS.find(c => c.id === cid)).filter(Boolean);
+    const videoId = ytVideoId(combo.videoUrl);
+    document.getElementById('watch-modal-title').innerHTML = `${combo.title} <span>Combo</span>`;
+    document.getElementById('watch-modal-body').innerHTML = `
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;">
+        ${chars.map(c => c.name).join(' + ')} · ${fuseLabel(combo.fuse)} · by ${combo.username}
+      </div>
+      ${videoId
+        ? `<div class="yt-preview" onclick="loadYTEmbed(this,'${videoId}')">
+             <img src="https://img.youtube.com/vi/${videoId}/maxresdefault.jpg"
+                  onerror="this.src='https://img.youtube.com/vi/${videoId}/hqdefault.jpg'"
+                  alt="${combo.title}">
+             <div class="yt-play-btn">▶</div>
+           </div>`
+        : `<video src="${combo.videoUrl}" controls style="width:100%;border-radius:8px;"></video>`
+      }`;
+    document.getElementById('watch-modal-overlay').classList.add('open');
+  }
+
+  function loadYTEmbed(el, videoId) {
+    el.outerHTML = `<div class="video-container">
+      <iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1"
+              allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>`;
+  }
+
+  function closeWatchModal() {
+    document.getElementById('watch-modal-overlay').classList.remove('open');
+    document.getElementById('watch-modal-body').innerHTML = '';
+  }
+
+  document.getElementById('submit-modal-close').addEventListener('click', closeSubmitModal);
+  document.getElementById('submit-modal-overlay').addEventListener('click', e => {
+    if (e.target.id === 'submit-modal-overlay') closeSubmitModal();
+  });
+  document.getElementById('watch-modal-close').addEventListener('click', closeWatchModal);
+  document.getElementById('watch-modal-overlay').addEventListener('click', e => {
+    if (e.target.id === 'watch-modal-overlay') closeWatchModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSubmitModal(); closeWatchModal(); }
+  });
+
+  renderSearchUI();
+</script>
+<script src="auth.js"></script>
+<script>
+  authUpdateNav();
+</script>
+
+</body>
+</html>

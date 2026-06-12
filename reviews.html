@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2XKOVault: Community Reviews</title>
+  <link rel="stylesheet" href="style.css">
+  <script>if(localStorage.getItem('2xko_theme')==='light')document.documentElement.classList.add('light');</script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><img src="2xko-logo.png" alt="2XKO"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="combo.html">Combos</a></li>
+      <li><a href="reviews.html" class="active">Reviews</a></li>
+    </ul>
+    <div class="nav-user-area" id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="inner-header">
+    <h1>Community <span>Reviews</span></h1>
+    <p>Share your experience and read what other players think of 2XKO</p>
+  </div>
+
+  <!-- RATING SUMMARY BAR -->
+  <div style="background:rgba(200,168,75,0.05); border-bottom:1px solid var(--border);">
+    <div style="max-width:1200px; margin:0 auto; padding:1.5rem; display:flex; align-items:center; gap:3rem; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div id="avg-score" style="font-size:3rem; font-weight:900; color:var(--gold); line-height:1;">—</div>
+        <div id="avg-stars" style="font-size:1.1rem; color:var(--gold); margin:0.3rem 0;">☆☆☆☆☆</div>
+        <div id="review-count" style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">0 Reviews</div>
+      </div>
+      <div style="flex:1; min-width:200px;" id="bar-breakdown"></div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="reviews-layout">
+
+      <!-- FORM -->
+      <div class="review-form-wrap">
+        <h2>Write a <span>Review</span></h2>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="review-name" placeholder="e.g. SilverArrow99" maxlength="40">
+        </div>
+
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div class="star-picker" id="star-picker">
+            <span data-val="1">★</span>
+            <span data-val="2">★</span>
+            <span data-val="3">★</span>
+            <span data-val="4">★</span>
+            <span data-val="5">★</span>
+          </div>
+          <input type="hidden" id="rating-value" value="0">
+        </div>
+
+        <div class="form-group">
+          <label>Your Main Champion</label>
+          <select id="review-champ">
+            <option value="">— Select a champion —</option>
+            <option>Ahri</option>
+            <option>Akali</option>
+            <option>Blitzcrank</option>
+            <option>Braum</option>
+            <option>Caitlyn</option>
+            <option>Darius</option>
+            <option>Ekko</option>
+            <option>Jinx</option>
+            <option>Senna</option>
+            <option>Teemo</option>
+            <option>Thresh</option>
+            <option>Vi</option>
+            <option>Warwick</option>
+            <option>Yasuo</option>
+            <option>No main yet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Your Review</label>
+          <textarea id="review-text" placeholder="Share your thoughts on gameplay, champions, mechanics, etc..." maxlength="500"></textarea>
+          <div style="text-align:right; font-size:0.72rem; color:var(--text-muted); margin-top:0.3rem;"><span id="char-count">0</span>/500</div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="submitReview()">Post Review</button>
+        <div class="success-msg" id="success-msg">✓ Review posted! Thank you for your feedback.</div>
+        <div id="error-msg" style="color:var(--red); font-size:0.82rem; margin-top:0.75rem; display:none;"></div>
+      </div>
+
+      <!-- REVIEWS DISPLAY -->
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+          <div class="section-title" style="font-size:1.4rem;">Player <span>Reviews</span></div>
+          <select id="sort-select" onchange="renderReviews()" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text); padding:0.5rem 1rem; border-radius:6px; font-size:0.82rem; outline:none; cursor:pointer;">
+            <option value="newest">Newest First</option>
+            <option value="highest">Highest Rated</option>
+            <option value="lowest">Lowest Rated</option>
+          </select>
+        </div>
+        <div class="review-display" id="review-display"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-logo">2<em>X</em>KO</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="combo.html">Combos</a></li>
+    <li><a href="reviews.html">Reviews</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 2XKO Fan Site. Not affiliated with Riot Games.</p>
+</footer>
+
+<script>
+  const REVIEWS_KEY = '2xko_reviews';
+
+  /* ── Star picker ── */
+  let selectedRating = 0;
+  const starPicker = document.getElementById('star-picker');
+  const ratingInput = document.getElementById('rating-value');
+  const starSpans = starPicker.querySelectorAll('span');
+
+  function setStars(n, persist) {
+    starSpans.forEach((s, i) => {
+      s.classList.toggle('active', i < n);
+    });
+    if (persist) {
+      selectedRating = n;
+      ratingInput.value = n;
+    }
+  }
+
+  starSpans.forEach(s => {
+    const val = parseInt(s.dataset.val);
+    s.addEventListener('mouseover', () => setStars(val, false));
+    s.addEventListener('mouseout',  () => setStars(selectedRating, false));
+    s.addEventListener('click',     () => setStars(val, true));
+  });
+
+  /* ── Char counter ── */
+  document.getElementById('review-text').addEventListener('input', function() {
+    document.getElementById('char-count').textContent = this.value.length;
+  });
+
+  /* ── Load / Save ── */
+  function loadReviews() {
+    try { return JSON.parse(localStorage.getItem(REVIEWS_KEY)) || []; }
+    catch { return []; }
+  }
+  function saveReviews(reviews) {
+    localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+  }
+
+  /* ── Submit ── */
+  function submitReview() {
+    const name  = document.getElementById('review-name').value.trim();
+    const rating = parseInt(ratingInput.value);
+    const champ  = document.getElementById('review-champ').value;
+    const text   = document.getElementById('review-text').value.trim();
+    const errEl  = document.getElementById('error-msg');
+    const sucEl  = document.getElementById('success-msg');
+
+    errEl.style.display = 'none';
+    sucEl.style.display = 'none';
+
+    if (!name)   { showError('Please enter your name.'); return; }
+    if (!rating) { showError('Please select a star rating.'); return; }
+    if (text.length < 10) { showError('Review must be at least 10 characters.'); return; }
+
+    const reviews = loadReviews();
+    reviews.unshift({
+      name,
+      rating,
+      champ: champ || 'Unknown',
+      text,
+      date: new Date().toISOString()
+    });
+    saveReviews(reviews);
+
+    /* Reset form */
+    document.getElementById('review-name').value = '';
+    document.getElementById('review-text').value = '';
+    document.getElementById('review-champ').value = '';
+    document.getElementById('char-count').textContent = '0';
+    selectedRating = 0;
+    ratingInput.value = 0;
+    setStars(0, false);
+
+    sucEl.style.display = 'block';
+    setTimeout(() => sucEl.style.display = 'none', 4000);
+
+    renderReviews();
+    updateSummary();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  /* ── Render reviews ── */
+  function renderReviews() {
+    let reviews = loadReviews();
+    const sort = document.getElementById('sort-select').value;
+    if (sort === 'highest') reviews = [...reviews].sort((a,b) => b.rating - a.rating);
+    if (sort === 'lowest')  reviews = [...reviews].sort((a,b) => a.rating - b.rating);
+
+    const container = document.getElementById('review-display');
+
+    if (!reviews.length) {
+      container.innerHTML = `
+        <div class="no-reviews">
+          <div class="no-icon">🎮</div>
+          <strong>No reviews yet</strong><br>
+          Be the first to share your thoughts on 2XKO!
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = reviews.map((r, i) => {
+      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+      const date  = new Date(r.date).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+      const initial = r.name.charAt(0).toUpperCase();
+      return `
+        <div class="user-review-card">
+          <div class="user-review-header">
+            <div class="user-avatar">${initial}</div>
+            <div class="user-review-meta">
+              <strong>${escHtml(r.name)}</strong>
+              <span class="review-date">${date} · Main: ${escHtml(r.champ)}</span>
+            </div>
+            <button onclick="deleteReview(${i})" title="Delete review" style="margin-left:auto; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1rem; padding:0.25rem; transition:color 0.2s;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-muted)'">✕</button>
+          </div>
+          <div class="user-review-stars"><span>${stars}</span></div>
+          <p class="user-review-text">${escHtml(r.text)}</p>
+        </div>`;
+    }).join('');
+  }
+
+  function deleteReview(index) {
+    const reviews = loadReviews();
+    reviews.splice(index, 1);
+    saveReviews(reviews);
+    renderReviews();
+    updateSummary();
+  }
+
+  /* ── Summary bar ── */
+  function updateSummary() {
+    const reviews = loadReviews();
+    const countEl = document.getElementById('review-count');
+    const avgEl   = document.getElementById('avg-score');
+    const starsEl = document.getElementById('avg-stars');
+    const barEl   = document.getElementById('bar-breakdown');
+
+    if (!reviews.length) {
+      countEl.textContent = '0 Reviews';
+      avgEl.textContent = '—';
+      starsEl.textContent = '☆☆☆☆☆';
+      barEl.innerHTML = '';
+      return;
+    }
+
+    const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
+    const rounded = Math.round(avg * 10) / 10;
+    avgEl.textContent = rounded.toFixed(1);
+    starsEl.textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+    countEl.textContent = reviews.length + ' Review' + (reviews.length !== 1 ? 's' : '');
+
+    const counts = [5,4,3,2,1].map(n => reviews.filter(r => r.rating === n).length);
+    barEl.innerHTML = [5,4,3,2,1].map((n, i) => {
+      const pct = reviews.length ? Math.round((counts[i] / reviews.length) * 100) : 0;
+      return `
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.4rem;">
+          <span style="font-size:0.75rem; color:var(--gold); width:10px; text-align:right;">${n}</span>
+          <span style="color:var(--gold); font-size:0.7rem;">★</span>
+          <div style="flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background:var(--gold); border-radius:3px; transition:width 0.5s;"></div>
+          </div>
+          <span style="font-size:0.72rem; color:var(--text-muted); width:28px;">${counts[i]}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── Init ── */
+  renderReviews();
+  updateSummary();
+</script>
+<script src="auth.js"></script>
+<script>
+  authUpdateNav();
+</script>
+
+</body>
+</html>

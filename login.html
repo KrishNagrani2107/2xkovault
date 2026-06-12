@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2XKOVault: Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><img src="2xko-logo.png" alt="2XKO"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="combo.html">Combos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-user-area" id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">2XKO<span>Vault</span></div>
+        <h1>Welcome <span>Back</span></h1>
+        <p>Sign in to your account</p>
+      </div>
+      <div class="auth-error" id="auth-error" style="display:none;"></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input class="modal-input" id="l-user" type="text" placeholder="Your username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="modal-input" id="l-pass" type="password" placeholder="Your password" autocomplete="current-password">
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:0.5rem;" onclick="doLogin()">Sign In</button>
+      <p class="auth-switch">No account? <a href="register.html">Register here</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  if (authLoggedIn()) location.href = 'index.html';
+  authUpdateNav();
+
+  function doLogin() {
+    const u = document.getElementById('l-user').value.trim();
+    const p = document.getElementById('l-pass').value;
+    const err = document.getElementById('auth-error');
+    const res = authLogin(u, p);
+    if (res.ok) { location.href = 'index.html'; }
+    else { err.textContent = res.msg; err.style.display = 'block'; }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+
+</body>
+</html>

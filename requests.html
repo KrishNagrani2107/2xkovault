@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2XKOVault: Combo Requests</title>
+  <link rel="stylesheet" href="style.css">
+  <script>if(localStorage.getItem('2xko_theme')==='light')document.documentElement.classList.add('light');</script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><img src="2xko-logo.png" alt="2XKO"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="combo.html">Combos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-user-area" id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="inner-header">
+    <h1>Combo <span>Requests</span></h1>
+    <p>Review pending community submissions and approve or deny each one</p>
+  </div>
+
+  <div class="section-wrap">
+    <div id="requests-results"></div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-logo">2XKO<em>Vault</em></div>
+  <ul class="footer-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="combo.html">Combos</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 2XKOVault. Fan site, not affiliated with Riot Games. All champion names belong to Riot Games, Inc.</p>
+</footer>
+
+<script>
+  const CHARACTERS = [
+    { id: 'ahri',       name: 'Ahri',       img: 'ahri.png',       bg: 'linear-gradient(145deg, #8b1a6b 0%, #3a0845 100%)' },
+    { id: 'akali',      name: 'Akali',      img: 'akali.png',      bg: 'linear-gradient(145deg, #0a3a1a 0%, #1a2a0a 100%)' },
+    { id: 'blitzcrank', name: 'Blitzcrank', img: 'blitzcrank.png', bg: 'linear-gradient(145deg, #3a2a0a 0%, #0a2a4a 100%)' },
+    { id: 'braum',      name: 'Braum',      img: 'braum.png',      bg: 'linear-gradient(145deg, #083a5a 0%, #0a1540 100%)' },
+    { id: 'caitlyn',    name: 'Caitlyn',    img: 'caitlyn.png',    bg: 'linear-gradient(145deg, #0a1a4a 0%, #2a0a4a 100%)' },
+    { id: 'darius',     name: 'Darius',     img: 'darius.png',     bg: 'linear-gradient(145deg, #6b1a1a 0%, #3d0000 100%)' },
+    { id: 'ekko',       name: 'Ekko',       img: 'ekko.png',       bg: 'linear-gradient(145deg, #4a1a7a 0%, #0a3a5a 100%)' },
+    { id: 'jinx',       name: 'Jinx',       img: 'jinx.png',       bg: 'linear-gradient(145deg, #0d3a7a 0%, #6b0a4a 100%)' },
+    { id: 'senna',      name: 'Senna',      img: 'senna.png',      bg: 'linear-gradient(145deg, #3a2a00 0%, #1a1a2a 100%)' },
+    { id: 'teemo',      name: 'Teemo',      img: 'teemo.png',      bg: 'linear-gradient(145deg, #0a3a1a 0%, #0a2a3a 100%)' },
+    { id: 'thresh',     name: 'Thresh',     img: 'thresh.png',     bg: 'linear-gradient(145deg, #003a3a 0%, #0a1a2a 100%)' },
+    { id: 'vi',         name: 'Vi',         img: 'vi.png',         bg: 'linear-gradient(145deg, #5a0a3a 0%, #3a0a5a 100%)' },
+    { id: 'warwick',    name: 'Warwick',    img: 'warwick.png',    bg: 'linear-gradient(145deg, #1a1a3a 0%, #0a1a3a 100%)' },
+    { id: 'yasuo',      name: 'Yasuo',      img: 'yasuo.png',      bg: 'linear-gradient(145deg, #0a2a5a 0%, #0a4a7a 100%)' },
+  ];
+
+  const FUSE_LABELS = {
+    'double-down': 'Double Down', '2x-assist': '2X Assist', 'freestyle': 'Freestyle',
+    'juggernaut': 'Juggernaut', 'sidekick': 'Sidekick', 'teamfight': 'Teamfight'
+  };
+  function fuseLabel(key) { return FUSE_LABELS[key] || key; }
+
+  function toEmbedUrl(url) {
+    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1];
+    return url;
+  }
+  function ytVideoId(url) {
+    const m = toEmbedUrl(url).match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function loadYTEmbed(el, videoId) {
+    el.outerHTML = `<div class="video-container">
+      <iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1"
+              allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>`;
+  }
+  function renderVideoHtml(combo) {
+    if (combo.videoMode === 'twitter') {
+      const id = (combo.videoUrl || '').match(/\/status\/(\d+)/)?.[1];
+      if (id) {
+        return `<iframe src="https://platform.twitter.com/embed/Tweet.html?dnt=false&id=${id}&theme=dark"
+                  class="twitter-embed-frame" scrolling="no" allow="fullscreen" title="Tweet"></iframe>`;
+      }
+      return `<a href="${combo.videoUrl}" target="_blank" rel="noopener" class="btn-twitter-link">View Tweet on vxTwitter →</a>`;
+    }
+    const vid = ytVideoId(combo.videoUrl || '');
+    if (vid) {
+      return `<div class="yt-preview" onclick="loadYTEmbed(this,'${vid}')">
+               <img src="https://img.youtube.com/vi/${vid}/maxresdefault.jpg"
+                    onerror="this.src='https://img.youtube.com/vi/${vid}/hqdefault.jpg'"
+                    alt="${combo.title}">
+               <div class="yt-play-btn">▶</div>
+             </div>`;
+    }
+    return `<video src="${combo.videoUrl}" controls style="width:100%;border-radius:8px;"></video>`;
+  }
+
+  function approveCombo(rawId) {
+    const id = Number(rawId);
+    const pending = JSON.parse(localStorage.getItem('2xko_pending') || '[]');
+    const idx = pending.findIndex(c => Number(c.id) === id);
+    if (idx === -1) return;
+    const combo = pending.splice(idx, 1)[0];
+    // Remove from pending FIRST — frees space for large file-upload videos
+    localStorage.setItem('2xko_pending', JSON.stringify(pending));
+    try {
+      const approved = JSON.parse(localStorage.getItem('2xko_combos') || '[]');
+      approved.push(combo);
+      localStorage.setItem('2xko_combos', JSON.stringify(approved));
+    } catch (e) {
+      // Storage quota exceeded — restore to pending and inform admin
+      pending.splice(idx, 0, combo);
+      localStorage.setItem('2xko_pending', JSON.stringify(pending));
+      alert('Storage full: this uploaded video is too large to approve. Ask the submitter to upload to YouTube and submit the link instead.');
+      return;
+    }
+    renderRequests();
+  }
+
+  function denyCombo(rawId) {
+    if (!confirm('Permanently deny and delete this submission? This cannot be undone.')) return;
+    const id = Number(rawId);
+    const pending = JSON.parse(localStorage.getItem('2xko_pending') || '[]');
+    localStorage.setItem('2xko_pending', JSON.stringify(pending.filter(c => Number(c.id) !== id)));
+    renderRequests();
+  }
+
+  function renderRequestCard(combo) {
+    const chars = combo.chars.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean);
+    const label = fuseLabel(combo.fuse);
+    const videoHtml = renderVideoHtml(combo);
+    const date = new Date(combo.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return `
+      <div class="combo-card request-card">
+        <div class="combo-card-info">
+          <div class="combo-card-chars">
+            ${chars.map(c => `<div class="combo-char-pip" style="background:${c.bg}"><img src="${c.img}" alt="${c.name}"></div>`).join('<div class="combo-char-sep">+</div>')}
+          </div>
+          <div class="combo-card-text">
+            <span class="combo-fuse-badge">${label}</span>
+            <div class="combo-card-title">${combo.title}</div>
+            <div class="combo-card-meta">by ${combo.username} · Submitted ${date}</div>
+            <div class="request-actions">
+              <button class="btn-approve-combo" onclick="approveCombo('${combo.id}')">✓ Approve</button>
+              <button class="btn-deny-combo" onclick="denyCombo('${combo.id}')">✕ Deny</button>
+            </div>
+          </div>
+        </div>
+        <div class="combo-card-video">${videoHtml}</div>
+      </div>`;
+  }
+
+  function renderRequests() {
+    const container = document.getElementById('requests-results');
+    const pending = JSON.parse(localStorage.getItem('2xko_pending') || '[]');
+    if (!pending.length) {
+      container.innerHTML = `
+        <div class="saved-empty">
+          <div class="saved-empty-icon">✓</div>
+          <h3>All caught up!</h3>
+          <p>No combo submissions are pending review right now.</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = `
+      <div class="requests-count">${pending.length} combo${pending.length !== 1 ? 's' : ''} pending review</div>
+      ${pending.map(renderRequestCard).join('')}`;
+  }
+</script>
+<script src="auth.js"></script>
+<script>
+  if (!authIsAdmin()) location.href = 'index.html';
+  authUpdateNav();
+  renderRequests();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2XKOVault: Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><img src="2xko-logo.png" alt="2XKO"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="combo.html">Combos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-user-area" id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">2XKO<span>Vault</span></div>
+        <h1>Create <span>Account</span></h1>
+        <p>Join the 2XKOVault community</p>
+      </div>
+      <div class="auth-error" id="auth-error" style="display:none;"></div>
+      <div class="auth-success" id="auth-success" style="display:none;">Account created! <a href="login.html">Sign in now →</a></div>
+      <div class="form-group">
+        <label>Username</label>
+        <input class="modal-input" id="r-user" type="text" placeholder="Choose a username (3+ chars)" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="modal-input" id="r-pass" type="password" placeholder="Choose a password (6+ chars)" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input class="modal-input" id="r-pass2" type="password" placeholder="Repeat your password" autocomplete="new-password">
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:0.5rem;" onclick="doRegister()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+  if (authLoggedIn()) location.href = 'index.html';
+  authUpdateNav();
+
+  function doRegister() {
+    const u  = document.getElementById('r-user').value.trim();
+    const p  = document.getElementById('r-pass').value;
+    const p2 = document.getElementById('r-pass2').value;
+    const err = document.getElementById('auth-error');
+    const suc = document.getElementById('auth-success');
+    err.style.display = 'none';
+    suc.style.display = 'none';
+    const res = authRegister(u, p, p2);
+    if (res.ok) {
+      suc.style.display = 'block';
+      document.getElementById('r-user').value = '';
+      document.getElementById('r-pass').value = '';
+      document.getElementById('r-pass2').value = '';
+    } else {
+      err.textContent = res.msg;
+      err.style.display = 'block';
+    }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+</script>
+
+</body>
+</html>
